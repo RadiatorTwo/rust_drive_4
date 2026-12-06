@@ -63,10 +63,9 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
 
 ## Next session (handover 2026-12-06)
 
-1. Kit changes in `crates/win32` not yet in recomp_kit (ask): Glide colour format,
-   `GlideExt::once` with a stencil (depth buffers are DEPTH32F_STENCIL8 now), `recolour`
-   also on a palette/NCC conversion (2026-12-06); grDepthBiasLevel as a vertex attribute,
-   screenshots of a held picture (2026-12-07).
+1. Kit changes (Glide colour format, `GlideExt::once`, `recolour` on NCC conversion, depth
+   bias per vertex, shots of held pictures) are in recomp_kit since 2026-12-07; `crates/`
+   is the same as the kit's 628a07a.
 2. Done 2026-12-07: camera at the start, the "black" start, pace, depth bias speed. Next in
    section 3: skid marks at a burnout, sound/music/videos, more than 60 fps.
 3. Kit fixes are in recomp_kit (commits 09de928 and b55fe76, 2026-12-06, pushed);
