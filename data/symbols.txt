@@ -4,8 +4,11 @@
 0x4142e4 WaitRetraces64  waits 64 vertical retraces (grSstVRetraceOn off, then on)
 0x416173 TransformCarCorners?  transforms a car's 4 corner points with the matrix at [0x7967f0] (object transforms of this kind: 0x416b2a, 0x417645, 0x422566, 0x4235d4, 0x423f0d, 0x4247cf)
 0x441c60 SetView  sets the 3D view: 640x480, centre 320/240 (0x7969a4, 0x7969a0), focal length 360 (0x7969ac)
+0x441d90 DefaultRenderState  frame start: clears, then colour = texture x iterated, alpha = texture alpha, blend src alpha / 1 - src alpha (state 2 in 0x46c1f4)
 0x441e04 DrawLists  walks the frame's polygon lists; polygons with flag 0x80 (background, sky) get z 61438 and go to 0x443810, the others to 0x442638 (near-plane clip)
+0x4421c0 DrawObjects?  (inside DrawLists' function) draws the object list at 0x78bdd4: flag 0x20 objects (the gauge needles) in grConstantColorValue 0xff141480 (ABGR: dark red), the others textured (skid marks: a grey YIQ_422 texture); then the screen flash (additive, constant grey)
 0x443810 PolyToGlide  copies a polygon's 3 projected vertices (x +0x1c, y +0x20, z +0x24) into Glide vertices at 0x815fb0 and draws them
+0x4443d0 VertexLight  the 3 vertices' colours from their light (+0x18 of the projected vertex) and oow; 0x444660 adds the shade colour
 0x444660 SubmitTriangle  snaps, culls and draws the triangle at 0x815fb0 (guDrawTriangleWithClip)
 0x445978 TransformTrack  transforms the track's vertices (records of 0x28 bytes) with the matrix at [0x7967f0] plus 0x7965e4; divides x and y by z only where z >= the near plane, which 0x445dbc writes into the immediates of the compares at 0x445a83 and 0x445b4a (self-modifying, placeholder 0x77665544)
 0x445dbc SetNearPlane  stores the near plane (float at 0x46c230, 128) into the code of 0x445978 with fst/fstp

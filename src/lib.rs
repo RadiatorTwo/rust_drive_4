@@ -1,6 +1,7 @@
 //! Test Drive 4 recompiled to native code with recomp_kit: who the game is and where it goes beyond
 //! plain Windows. The program (main.rs) runs it; the launcher (launcher/) shows its settings.
 
+pub mod glide;
 pub mod hooks;
 
 use recomp::smc::SmcSpec;
@@ -71,6 +72,10 @@ impl Game for MyGame {
 
     fn on_start(&self) {
         recomp::image::set_symbols(include_str!("../data/symbols.txt"));
+    }
+
+    fn glide(&self) -> Option<&'static dyn win32::GlideExt> {
+        Some(&glide::EXT)
     }
 }
 

@@ -25,8 +25,14 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
   too steep because the track's far vertices were never divided by their depth: the near
   plane is written into code with `fstp dword [code]`, which the kit's SMC finder missed
   (fixed in the kit, see Learned)
-- [ ] the player's shadow and the skid marks are black opaque boxes and bands (should be
-  see-through): check their blend mode / texture alpha in glide.rs
+- [x] the skid marks (and the dark boxes under the wheels at the start) were opaque black
+  bands and boxes: their texture is a grey YIQ_422 without alpha. Now see-through
+  (`src/glide.rs`: alpha from darkness, drawn once per pixel). The car's own shadow (an
+  ARGB4444 texture) was already right
+- [x] gauge needles and the map's dots had red and blue swapped: the game opens Glide in
+  ABGR (fixed in glide.rs for every colour value)
+- [ ] the chase camera sometimes sits right above the car after a crash at the start (seen in
+  2 of 8 scripted runs; timing differs between runs): check whether the original does it too
 - [ ] the first 8 s of the start are black (Glide screens before the language menu?): check
 - [ ] ~830 000 timeGetTime and ~150 000 grSstVRetraceOn calls in a short race: the game
   spins on the clock (pacing, GUIDE 8a/8b)
@@ -44,8 +50,9 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
 
 ## Next session (handover 2026-12-06)
 
-1. Chase camera: fixed (2026-12-06, SMC by x87 store). Next in the race: the black shadow
-   and skid marks (section 3).
+1. Skid marks see-through, ABGR colours (2026-12-06). Kit changes in `crates/win32` not yet
+   in recomp_kit (ask): Glide colour format, `GlideExt::once` with a stencil (depth buffers
+   are DEPTH32F_STENCIL8 now), `recolour` also on a palette/NCC conversion.
 2. Black first ~8 s (Glide screens before the language menu?).
 3. Busy spinning on timeGetTime / grSstVRetraceOn (pacing).
 4. Kit fixes are in recomp_kit (commits 09de928 and b55fe76, 2026-12-06, pushed);
@@ -86,6 +93,14 @@ Repository: github.com/RadiatorTwo/rust_drive_4, branch `main` (first push 2026-
   innermost that changed them).
 - 0x4142e4 waits 64 vertical retraces (grSstVRetraceOn off, then on): a 60 Hz clock of our
   own in glide.rs.
+- Glide's colour format: grSstWinOpen(..., cFormat 1 = ABGR, ...). Constant, clear, fog and
+  chroma key colours are given in it (gauge needles 0xff141480 = dark red).
+- Skid marks: one grey YIQ_422 texture (64x32, downloaded before its NCC table, so black at
+  download: `recolour` must run again at the NCC conversion). Drawn with alpha = texture
+  alpha, i.e. opaque on a real Voodoo too; the port gives it alpha (better than the original).
+  Its pieces overlap (saw-tooth): a stencil keeps each pixel darkened once.
+- Finding what draws a thing: tint every textured draw by its TMU address
+  (constant colour, `cc = [1,0,1,2,0]`), take a shot, look the colour up in the log.
 - Imports added in win32: mmio (read and write, `platform/mmio.rs`), acmMetrics,
   joyGetNumDevs, Dos/FileTime conversion, WriteProfileStringA, grSstVRetraceOn,
   grErrorSetCallback, grTexNCCTable.
