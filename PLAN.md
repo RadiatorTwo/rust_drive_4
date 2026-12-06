@@ -59,7 +59,7 @@ Test loop: `cargo build --release`, then
 `./target/release/rust_drive_4.exe --background --shot=shots/a{t}.png --input="14000:Enter
 17000:Enter 20000:Enter 23000:Enter 26000:Enter 29000:Enter 32000:Enter 36000:Up*15000"`
 (timeout ~55 s), then `python tools/sheet.py shots shots/sheet.png 20` and look at the sheet.
-Nothing is committed yet (git repo initialised, all files untracked).
+Repository: github.com/RadiatorTwo/rust_drive_4, branch `main` (first push 2026-12-06).
 
 ## Learned
 
