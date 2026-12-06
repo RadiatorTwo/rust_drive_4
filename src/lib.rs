@@ -2,7 +2,9 @@
 //! plain Windows. The program (main.rs) runs it; the launcher (launcher/) shows its settings.
 
 pub mod glide;
+mod camera;
 pub mod hooks;
+mod pace;
 
 use recomp::smc::SmcSpec;
 use recomp::ver::Version;

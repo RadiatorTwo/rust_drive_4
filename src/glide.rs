@@ -5,6 +5,8 @@
 //! alpha, they came out as opaque black bands and boxes. The texture gets an alpha here: the
 //! darker a texel, the denser the rubber, so the road shows through. The marks are made of
 //! pieces that overlap; each pixel is darkened only once (`GlideExt::once`).
+//!
+//! Each picture waits for its turn before it is shown (`crate::pace`).
 
 use win32::GlideExt;
 
@@ -32,6 +34,10 @@ impl GlideExt for Ext {
     /// The skid marks are pieces that overlap: each pixel darkened once.
     fn once(&self, key: u64) -> bool {
         key == SKID
+    }
+
+    fn before_shown(&self) {
+        crate::pace::picture();
     }
 }
 

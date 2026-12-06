@@ -31,11 +31,24 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
   ARGB4444 texture) was already right
 - [x] gauge needles and the map's dots had red and blue swapped: the game opens Glide in
   ABGR (fixed in glide.rs for every colour value)
-- [ ] the chase camera sometimes sits right above the car after a crash at the start (seen in
-  2 of 8 scripted runs; timing differs between runs): check whether the original does it too
-- [ ] the first 8 s of the start are black (Glide screens before the language menu?): check
-- [ ] ~830 000 timeGetTime and ~150 000 grSstVRetraceOn calls in a short race: the game
-  spins on the clock (pacing, GUIDE 8a/8b)
+- [x] the chase camera sat right above the car after the start (no crash needed; with the
+  60 fps pace in every run): the start's fly-around moves the camera by a fixed step per
+  picture, made for one per logic step (`src/camera.rs`, see Learned)
+- [x] the first 8 s "black": they are not. Loading picture and copyright screens show; the
+  screenshot switch missed a picture held after a burst of presents (500 ms limit). Now a
+  held picture is shot later (kit: `window.rs` `unshot`, `gl.rs` `shoot`)
+- [x] pace: pictures at most 60 a second like on the Voodoo (grSstWinOpen 60 Hz,
+  grBufferSwap(1)), the main loop at most a pass a millisecond, retrace waits asleep
+  (`src/pace.rs`): PeekMessage/timeGetTime 470 000 -> 12 000 calls in the first 16 s
+- [x] speed: grDepthBiasLevel (set before almost every triangle) ended a batch each time, a
+  third of the game thread: now a vertex attribute (kit `glide.rs`), 124 -> 272 fps unpaced
+- [ ] skid marks at a burnout start: hard-edged dark bars, partly over the tyre smoke
+  (drawn after it). Better than the original's opaque ones, still not nice: soft edges,
+  less dark, drawn under the smoke?
+- [ ] more than 60 pictures a second: the logic is fixed (35 steps a second) with the
+  pictures interpolated (`[45ACCC]`), so higher rates could work. Look first for other
+  per-picture steps like the camera's. With vsync on 144 Hz `frame_limit::pace` gives 48 fps
+  (3 refreshes for a 16.7 ms period)
 - [ ] sound, music, videos
 - [ ] saving and loading
 - [ ] the whole game played through
@@ -50,14 +63,15 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
 
 ## Next session (handover 2026-12-06)
 
-1. Skid marks see-through, ABGR colours (2026-12-06). Kit changes in `crates/win32` not yet
-   in recomp_kit (ask): Glide colour format, `GlideExt::once` with a stencil (depth buffers
-   are DEPTH32F_STENCIL8 now), `recolour` also on a palette/NCC conversion.
-2. Black first ~8 s (Glide screens before the language menu?).
-3. Busy spinning on timeGetTime / grSstVRetraceOn (pacing).
-4. Kit fixes are in recomp_kit (commits 09de928 and b55fe76, 2026-12-06, pushed);
+1. Kit changes in `crates/win32` not yet in recomp_kit (ask): Glide colour format,
+   `GlideExt::once` with a stencil (depth buffers are DEPTH32F_STENCIL8 now), `recolour`
+   also on a palette/NCC conversion (2026-12-06); grDepthBiasLevel as a vertex attribute,
+   screenshots of a held picture (2026-12-07).
+2. Done 2026-12-07: camera at the start, the "black" start, pace, depth bias speed. Next in
+   section 3: skid marks at a burnout, sound/music/videos, more than 60 fps.
+3. Kit fixes are in recomp_kit (commits 09de928 and b55fe76, 2026-12-06, pushed);
    `crates/` is the same as the kit's then (`Identity::env_prefix` removed).
-5. Discovery makes a function at 0x4461a2: the target of the SMC write `mov [4461a2h], eax`
+4. Discovery makes a function at 0x4461a2: the target of the SMC write `mov [4461a2h], eax`
    (the immediate of `imul edi, 77665544h` at 0x4461a0, inside a text drawing function that
    starts at 0x446194). `rtools smc` warns "not an operand of `inc esp`". Nothing calls it so
    far; discovery should not take the target of a store into code as an entry.
@@ -99,6 +113,20 @@ Repository: github.com/RadiatorTwo/rust_drive_4, branch `main` (first push 2026-
   download: `recolour` must run again at the NCC conversion). Drawn with alpha = texture
   alpha, i.e. opaque on a real Voodoo too; the port gives it alpha (better than the original).
   Its pieces overlap (saw-tooth): a stencil keeps each pixel darkened once.
+- Time: 0x43d8f9 takes the clock (GetTickCount) each picture, T += ms * 0.07, a logic step
+  every 2 of T (~35 a second), at most 16 a picture ([672BB8]); the rest is the pictures'
+  interpolation fraction ([45ACCC]). The race's logic loop (in 0x41367a) runs the steps,
+  the camera (0x40840a) runs once a picture after it.
+- Start fly-around: views 8..11 ([46EDDC]) in four parts of 40 logic steps (countdown
+  [76B754] 3..0, -1 racing). 0x40840a moves the camera at each call: turn [46EDFC] +0x400 /
+  +0x1000, in view 11 the distance [46EDD0] -0x3700 (3800 -> 1600, the chase view 2's).
+  At 60 pictures a second the distance ended near 0 and stayed (the countdown's end does not
+  set the view again, only the start's skip 0x41f496 does): camera above the car. Before the
+  pace runs varied between ~120 and ~270 fps, so it came and went. Now each move is scaled
+  by the logic time since the last picture (`src/camera.rs`).
+- View table 0x45A952, 16 bytes a view: mode, height, distance, (?) and 8 bytes; views 0..6
+  the player's (changed with input bit 0x10 of [46B814]).
+- Main loop (WinMain 0x43f0c3): PeekMessage, else a pass of the game (0x43d20e) at once.
 - Finding what draws a thing: tint every textured draw by its TMU address
   (constant colour, `cc = [1,0,1,2,0]`), take a shot, look the colour up in the log.
 - Imports added in win32: mmio (read and write, `platform/mmio.rs`), acmMetrics,

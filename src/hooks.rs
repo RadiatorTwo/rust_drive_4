@@ -16,7 +16,10 @@ use recomp::ver::Us;
 /// Every hook: (address in the version that runs, function).
 pub fn all() -> Vec<(u32, Hook)> {
     let table: &[(Us, Hook)] = &[
-        // (FRAME_WAIT, frame_wait),
+        (crate::camera::LOGIC_STEP, crate::camera::logic_step),
+        (crate::camera::RACE_CAMERA, crate::camera::race_camera),
+        (crate::pace::GAME_PASS, crate::pace::game_pass),
+        (crate::pace::VRETRACE, crate::pace::vretrace),
     ];
     table.iter().map(|&(a, h)| (a.at(), h)).collect()
 }

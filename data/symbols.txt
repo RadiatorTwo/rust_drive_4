@@ -1,8 +1,20 @@
 # What is known about the game, by address of the reference version (hex): name and a short
 # description; "?" marks a guess. Only addresses, names and descriptions: nothing of the EXE.
 # 0x401000 entry_example  the program's entry
+0x407322 LoadView  the view [0x46eddc]'s parameters from the table at 0x45a952 (16 bytes a view)
+0x40840a RaceCamera  the race camera of a picture: the view's per-call moves (fly-around: turn 0x46edfc, distance 0x46edd0), then place and matrix (0x407c59 chase, 0x40806d, 0x4081b0); hooked (src/camera.rs)
+0x408624 LogicCamera  the camera's part in each logic step (called from the race's step loop)
+0x41367a RaceFrame?  a race picture: the logic steps ([0x672bb8] of them, each with 0x408624 and 0x41f056), then 0x40840a
 0x4142e4 WaitRetraces64  waits 64 vertical retraces (grSstVRetraceOn off, then on)
 0x416173 TransformCarCorners?  transforms a car's 4 corner points with the matrix at [0x7967f0] (object transforms of this kind: 0x416b2a, 0x417645, 0x422566, 0x4235d4, 0x423f0d, 0x4247cf)
+0x41f056 StartCountdown  once a logic step: the start's countdown [0x76b754] and its fly-around views 8..11
+0x41f496 StartRace  ends the start (view 2, countdown -1); called by the skip triggers, not at the countdown's normal end
+0x43d20e GamePass  a pass of the game, run by WinMain whenever no message waits; hooked (src/pace.rs)
+0x43d8f9 TimeStep  the logic steps of this picture from GetTickCount (T += ms * 0.07, a step every 2), interpolation fraction to 0x45accc
+0x43f0c3 WinMain  window, Glide, then the loop: PeekMessage, else 0x43d20e
+0x43f861 SetObjectTransform?  copies the transform's translation ([0x796804]+0x24) to 0x7965e4
+0x440b8c BuildCamera  the camera's matrix (0x46ecf8) from 0x7968d8
+0x4412b8 CameraTransform  the camera's matrix at 0x46ecf8 (place 0x46ed1c..24) times an object's
 0x441c60 SetView  sets the 3D view: 640x480, centre 320/240 (0x7969a4, 0x7969a0), focal length 360 (0x7969ac)
 0x441d90 DefaultRenderState  frame start: clears, then colour = texture x iterated, alpha = texture alpha, blend src alpha / 1 - src alpha (state 2 in 0x46c1f4)
 0x441e04 DrawLists  walks the frame's polygon lists; polygons with flag 0x80 (background, sky) get z 61438 and go to 0x443810, the others to 0x442638 (near-plane clip)
@@ -12,5 +24,8 @@
 0x444660 SubmitTriangle  snaps, culls and draws the triangle at 0x815fb0 (guDrawTriangleWithClip)
 0x445978 TransformTrack  transforms the track's vertices (records of 0x28 bytes) with the matrix at [0x7967f0] plus 0x7965e4; divides x and y by z only where z >= the near plane, which 0x445dbc writes into the immediates of the compares at 0x445a83 and 0x445b4a (self-modifying, placeholder 0x77665544)
 0x445dbc SetNearPlane  stores the near plane (float at 0x46c230, 128) into the code of 0x445978 with fst/fstp
+0x4525be grSstVRetraceOn_thunk  called only by the retrace waits 0x4142e4 and 0x41d135; hooked (src/pace.rs)
+0x46eddc camera_view  0..6 the player's views, 8..11 the start's fly-around
+0x76b754 start_countdown  3..0 the fly-around's parts, -1 racing
 0x7967f0 view_matrix  pointer to the 3x3 float matrix of the current transform (rows at +0, +0xc, +0x18; translation at [0x796804]+0x24)
 0x7969ac focal_length  360 (int); 0x46c22c the same as a float
