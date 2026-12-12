@@ -4,6 +4,7 @@
 pub mod glide;
 mod camera;
 pub mod hooks;
+mod options;
 mod pace;
 
 use recomp::smc::SmcSpec;
@@ -78,6 +79,10 @@ impl Game for MyGame {
 
     fn glide(&self) -> Option<&'static dyn win32::GlideExt> {
         Some(&glide::EXT)
+    }
+
+    fn options(&self) -> Vec<win32::platform::options::Page> {
+        options::pages()
     }
 }
 

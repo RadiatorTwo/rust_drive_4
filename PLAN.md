@@ -56,7 +56,10 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
 ## 4. Port
 
 - [ ] setup from the CD or a CD image (`required`, `video_marker`)
-- [ ] high resolution, widescreen, settings
+- [x] settings menu (F10 and the launcher, `src/options.rs`): Display (fullscreen,
+  resolution, vsync, max fps, anti-aliasing, textures, frame rate display) and Advanced
+  (display pace); checked in a race (screenshots of both pages)
+- [ ] high resolution, widescreen
 - [ ] launcher in the game's look (`launcher/src/look.rs`)
 - [ ] gamepad
 - [ ] release (tag `v*`)
@@ -65,7 +68,10 @@ Framework in `crates/`: copied from recomp_kit a0e78b5 2026-12-05, the same as i
 
 1. Kit changes (Glide colour format, `GlideExt::once`, `recolour` on NCC conversion, depth
    bias per vertex, shots of held pictures) are in recomp_kit since 2026-12-07; `crates/`
-   is the same as the kit's 628a07a.
+   is the same as the kit's 628a07a. Taken from the kit since: 9e41d9b (Linux: the present
+   thread draws into the window) and f6509f1 (display pace: the refreshes of the window's
+   own display, from the swaps when not on the main display). Ours only: the Display pace
+   row's note is shorter (the kit's ran past the menu's panel).
 2. Done 2026-12-07: camera at the start, the "black" start, pace, depth bias speed. Next in
    section 3: skid marks at a burnout, sound/music/videos, more than 60 fps.
 3. Kit fixes are in recomp_kit (commits 09de928 and b55fe76, 2026-12-06, pushed);
